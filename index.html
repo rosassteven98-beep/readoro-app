@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readoro - Cotizador de Espejos</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#fafaf9">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <!-- SEO / Open Graph -->
+    <meta property="og:title" content="Readoro - Cotizador de Espejos">
+    <meta property="og:description"
+        content="Cotiza tu espejo a medida en segundos. Diseños LED, decorativos y formas personalizadas.">
+    <meta property="og:image" content="https://rosassteven98-beep.github.io/readoro-3.0/icon.png">
+    <meta property="og:url" content="https://rosassteven98-beep.github.io/readoro-3.0/">
+    <meta property="og:type" content="website">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            overscroll-behavior-y: none;
+        }
+
+        /* Toast Animations */
+        @keyframes slideIn {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+            }
+        }
+
+        .toast {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        .toast.hiding {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-stone-50 select-none">
+    <div class="p-4 min-h-screen pb-24">
+        <div class="max-w-4xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-6 relative">
+                <h1 class="text-3xl font-light text-stone-800 mb-2">Readoro</h1>
+                <p class="text-sm text-stone-500 tracking-wide">ESPEJOS LED & DECORATIVOS</p>
+                <!-- Install Button (Hidden by default) -->
+                <button id="installApp" onclick="installApp()"
+                    class="hidden absolute top-0 right-0 text-xs bg-stone-800 text-white px-3 py-1 rounded-full shadow-md hover:bg-stone-700 transition">
+                    Instalar App
+                </button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex justify-center mb-6 border-b border-stone-200">
+                <button onclick="switchTab('custom')" id="tab-custom"
+                    class="px-6 py-3 text-sm font-medium text-stone-800 border-b-2 border-stone-800 transition-colors">
+                    Cotizador
+                </button>
+                <button onclick="switchTab('catalog')" id="tab-catalog"
+                    class="px-6 py-3 text-sm font-medium text-stone-400 border-b-2 border-transparent hover:text-stone-600 transition-colors">
+                    Catálogo
+                </button>
+                <button onclick="switchTab('precios')" id="tab-precios"
+                    class="px-6 py-3 text-sm font-medium text-stone-400 border-b-2 border-transparent hover:text-stone-600 transition-colors">
+                    Precios
+                </button>
+            </div>
+
+            <!-- Main Content Area -->
+            <div id="main-container" class="grid md:grid-cols-2 gap-6 relative">
+
+                <!-- VIEW: Custom Quoter -->
+                <div class="md:col-span-1">
+                    <div id="view-custom">
+                        <div class="bg-white rounded-lg shadow-sm border border-stone-200 p-6">
+                            <h2 class="text-lg font-medium text-stone-800 mb-4">Cotizador Personalizado</h2>
+
+                            <!-- Forma -->
+                            <div class="mb-6">
+                                <label class="block text-xs uppercase tracking-wider text-stone-600 mb-3">Forma</label>
+                                <div class="grid grid-cols-2 gap-2" id="shapeButtons"></div>
+                            </div>
+
+                            <!-- Dimensiones -->
+                            <div class="mb-6">
+                                <label
+                                    class="block text-xs uppercase tracking-wider text-stone-600 mb-3">Dimensiones</label>
+
+                                <!-- Circular -->
+                                <div id="circularInput" style="display: none;">
+                                    <input type="number" id="diameter" placeholder="Diámetro"
+                                        class="w-full px-4 py-3 border border-stone-300 rounded focus:outline-none focus:border-stone-500 transition-colors">
+                                    <p class="text-xs text-stone-500 mt-2">Diámetro en cm</p>
+                                </div>
+
+                                <!-- Rectangular -->
+                                <div id="rectangularInput" class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <input type="number" id="height" placeholder="Alto"
+                                            class="w-full px-4 py-3 border border-stone-300 rounded focus:outline-none focus:border-stone-500 transition-colors">
+                                        <p class="text-xs text-stone-500 mt-2">Alto en cm</p>
+                                    </div>
+                                    <div>
+                                        <input type="number" id="width" placeholder="Ancho"
+                                            class="w-full px-4 py-3 border border-stone-300 rounded focus:outline-none focus:border-stone-500 transition-colors">
+                                        <p class="text-xs text-stone-500 mt-2">Ancho en cm</p>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            <!-- Instalación -->
+                            <div class="mb-6">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" id="installation"
+                                        class="w-5 h-5 text-stone-800 border-stone-300 rounded focus:ring-0 focus:ring-offset-0">
+                                    <span class="ml-3 text-sm text-stone-700">Incluir instalación</span>
+                                </label>
+                                <p class="text-xs text-stone-500 mt-2 ml-8">+$150 (≤1m²) o +$200 (>1m²)</p>
+                            </div>
+
+                            <!-- Precio unitario -->
+                            <div class="border-t border-stone-200 pt-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs uppercase tracking-wider text-stone-600">Precio Estimado</span>
+                                    <div class="text-right" id="priceDisplay">
+                                        <div class="text-sm text-stone-400">Ingresa las dimensiones</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="addCustomToCart()"
+                                class="w-full mt-4 bg-stone-800 text-white py-3 rounded hover:bg-stone-700 transition-colors font-medium active:bg-stone-900">
+                                Agregar al Carrito
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- VIEW: Catalog Grid -->
+                    <div id="view-catalog" class="hidden">
+                        <!-- Items injected by JS -->
+                    </div>
+
+                    <!-- VIEW: Precios -->
+                    <div id="view-precios" class="hidden animate-fade-in">
+                        <div class="px-4 pt-6 pb-4">
+                            <h2 class="text-2xl font-bold text-gray-800 mb-2">Lista de Precios</h2>
+                            <p class="text-gray-600 mb-6">Consulta los precios oficiales de nuestros espejos LED.</p>
+
+                            <div class="space-y-8">
+                                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                                    <img src="./price_list_circ.png" alt="Precios Espejo Circular"
+                                        class="w-full h-auto">
+                                    <div class="p-4 bg-gray-50 border-t border-gray-100">
+                                        <a href="https://wa.me/523313176942?text=Hola,%20me%20interesa%20un%20espejo%20circular"
+                                            class="block w-full text-center bg-green-500 hover:bg-green-600 text-white font-medium py-3 rounded-lg transition-colors">
+                                            <i class="fab fa-whatsapp mr-2"></i> Cotizar Circular
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                                    <img src="./price_list_rect.png" alt="Precios Espejo Rectangular"
+                                        class="w-full h-auto">
+                                    <div class="p-4 bg-gray-50 border-t border-gray-100">
+                                        <a href="https://wa.me/523313176942?text=Hola,%20me%20interesa%20un%20espejo%20rectangular"
+                                            class="block w-full text-center bg-green-500 hover:bg-green-600 text-white font-medium py-3 rounded-lg transition-colors">
+                                            <i class="fab fa-whatsapp mr-2"></i> Cotizar Rectangular
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+                                    <img src="./price_list_capsula.png" alt="Precios Espejo Cápsula"
+                                        class="w-full h-auto">
+                                    <div class="p-4 bg-gray-50 border-t border-gray-100">
+                                        <a href="https://wa.me/523313176942?text=Hola,%20me%20interesa%20un%20espejo%20cápsula"
+                                            class="block w-full text-center bg-green-500 hover:bg-green-600 text-white font-medium py-3 rounded-lg transition-colors">
+                                            <i class="fab fa-whatsapp mr-2"></i> Cotizar Cápsula
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Cart -->
+                <div id="cart-column" class="md:col-span-1">
+                    <div class="bg-white rounded-lg shadow-sm border border-stone-200 p-6 sticky top-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-medium text-stone-800">Carrito</h2>
+                            <button onclick="clearCart()" class="text-xs text-red-600 hover:text-red-700 p-2">
+                                Limpiar todo
+                            </button>
+                        </div>
+
+                        <div id="cartItems" class="space-y-3 mb-6 max-h-[60vh] overflow-y-auto pr-2">
+                            <div class="text-center text-stone-400 text-sm py-8">
+                                No hay espejos agregados
+                            </div>
+                        </div>
+
+                        <!-- Total -->
+                        <div class="border-t border-stone-200 pt-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm uppercase tracking-wider text-stone-600">Total</span>
+                                <div class="text-right">
+                                    <div class="text-3xl font-light text-stone-800" id="totalPrice">$0</div>
+                                    <div class="text-xs text-stone-500 mt-1">MXN</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="sendOrder()"
+                            class="w-full mt-4 border border-stone-300 text-stone-800 py-3 rounded hover:bg-stone-50 transition-colors text-sm">
+                            Realizar Pedido / Compartir
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-8 pb-6">
+                <p class="text-xs text-stone-400">Cotización aproximada · Sujeta a confirmación</p>
+                <p class="text-[10px] text-stone-300 mt-2">v5.2 (Precios+)</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="lightbox"
+        class="fixed inset-0 z-50 bg-black/90 hidden flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300"
+        onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Zoom"
+            class="max-h-[90vh] max-w-[90vw] object-contain rounded-lg shadow-2xl transform scale-95 transition-transform duration-300">
+        <button class="absolute top-4 right-4 text-white text-4xl hover:text-gray-300">&times;</button>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"
+        class="fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50 space-y-2 w-max max-w-[90vw]"></div>
+
+    <script>
+        // --- Service Worker & Install Logic ---
+        let deferredPrompt;
+        const installBtn = document.getElementById('installApp');
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => console.log('SW Registered'))
+                    .catch(err => console.log('SW Registration failed', err));
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.remove('hidden');
+        });
+
+        async function installApp() {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredPrompt = null;
+                installBtn.classList.add('hidden');
+            }
+        }
+
+        // --- Toast Logic ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            // Colors based on type
+            const bgClass = type === 'error' ? 'bg-red-500' : 'bg-stone-800';
+
+            toast.className = `toast ${bgClass} text-white px-6 py-3 rounded-full shadow-lg flex items-center gap-3 text-sm font-medium`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            // Remove after 3s
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3000);
+        }
+
+        // --- Data & State ---
+        const rectangularPrices = [
+            [40, 60, 850], [50, 60, 900], [50, 70, 1100], [60, 80, 1250],
+            [70, 120, 1750], [70, 140, 2000], [70, 150, 2100], [80, 80, 1400],
+            [80, 100, 1600], [90, 120, 2050], [100, 100, 1800], [100, 110, 1950],
+            [100, 180, 3200], [110, 120, 2300], [110, 180, 3350], [120, 100, 2150],
+            [120, 120, 2400], [120, 130, 2500], [120, 140, 2600], [120, 180, 3500],
+            [130, 180, 3700], [140, 160, 3400], [140, 180, 3850], [160, 180, 4200],
+            [160, 60, 1800], [160, 70, 2000], [160, 80, 2200], [180, 60, 2400],
+            [180, 80, 2650], [180, 180, 4900], [180, 200, 5600], [200, 80, 3000],
+            [200, 100, 3200], [220, 80, 3400]
+        ];
+
+        const circularPrices = [
+            [60, 900], [70, 1100], [80, 1400], [100, 1800], [110, 2200],
+            [120, 2400], [130, 2800], [140, 3200], [150, 3600], [160, 3800],
+            [170, 4200], [180, 4999], [200, 5800]
+        ];
+
+        // Combine categories for filtering logic
+        // 1-4: Basic Catalog, 1-18: Gallery
+        // Let's tag them roughly
+        const catalogItems = [
+            { id: 'cat_1', title: 'Espejo Rectangular LED', desc: 'Luz perimetral, aluminio', dims: '60x80cm', price: 1850, img: 'img_rect_v3.jpg', tags: ['luz', 'geometrico'], badge: 'Más Vendido' },
+            { id: 'cat_2', title: 'Espejo Circular Halo', desc: 'Minimalista sin marco', dims: 'Dia 70cm', price: 1550, img: 'img_circ.png', tags: ['luz', 'geometrico'] },
+            { id: 'cat_3', title: 'Espejo Cápsula', desc: 'Forma ovalada', dims: '50x100cm', price: 2100, img: 'img_caps.png', tags: ['luz', 'geometrico'] },
+            { id: 'cat_5', title: 'Espejo Medio Punto', desc: 'Arco clásico', dims: '70x120cm', price: 2600, img: 'img_mediopunto.jpg', tags: ['luz', 'geometrico'], badge: 'Nuevo' },
+            { id: 'cat_4', title: 'Espejo Hollywood', desc: 'Estilo camerino', dims: '80x60cm', price: 2400, img: 'img_rect.png', tags: ['luz', 'hollywood'] }
+        ];
+
+        const galleryItems = [
+            { id: 'gal_1', title: 'Espejo circular (luz indirecta)', img: 'gallery_circular_indirecta.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_2', title: 'Espejo rectangular (esmeril marco)', img: 'gallery_rect_esmeril.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_3', title: 'Espejo marco herreria (luz indirecta)', img: 'gallery_herreria_redondas.jpg', tags: ['luz', 'herreria'] },
+            { id: 'gal_4', title: 'Espejo medio punto (esmeril marco)', img: 'gallery_mediopunto_esmeril.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_5', title: 'Espejo rectangular (doble esmeril)', img: 'gallery_rect_dobleesmeril.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_6', title: 'Espejo personalizado', img: 'gallery_personalizado.jpg', tags: ['decorativo'] },
+            { id: 'gal_7', title: 'Logotipos en espejos con luz', img: 'gallery_logotipos.jpg', tags: ['luz', 'personalizado'] },
+            { id: 'gal_8', title: 'Espejo medio circulo (luz indirecta)', img: 'gallery_mediocirculo.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_9', title: 'Espejo capsula (luz esmeril marco)', img: 'gallery_capsula_esmeril.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_10', title: 'Espejo marco de herreria', img: 'gallery_herreria.jpg', tags: ['herreria'] },
+            { id: 'gal_11', title: 'Espejo circular (esmeril marco)', img: 'gallery_circular_esmeril1.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_12', title: 'Espejo circular (esmeril marco)', img: 'gallery_circular_esmeril2.jpg', tags: ['luz', 'geometrico'] },
+            { id: 'gal_13', title: 'Espejo kitty (luz led rgb)', img: 'gallery_kitty1.jpg', tags: ['luz', 'personajes'] },
+            { id: 'gal_14', title: 'Espejo kitty (luz led rgb)', img: 'gallery_kitty2.jpg', tags: ['luz', 'personajes'] },
+            { id: 'gal_15', title: 'Espejo stich (luz led rgb)', img: 'gallery_stitch1.jpg', tags: ['luz', 'personajes'] },
+            { id: 'gal_16', title: 'Espejo stich (luz led rgb)', img: 'gallery_stitch2.jpg', tags: ['luz', 'personajes'] },
+            { id: 'gal_17', title: 'Espejo organico con repisa', img: 'gallery_organico_repisa.jpg', tags: ['luz', 'organico', 'decorativo'] },
+            { id: 'gal_18', title: 'Espejo capsula con herreria', img: 'gallery_capsula_herreria.jpg', tags: ['luz', 'herreria'] }
+        ];
+
+        const shapeOptions = [
+            { value: 'rectangular', label: 'Rectangular' },
+            { value: 'circular', label: 'Circular' },
+            { value: 'capsula', label: 'Cápsula' },
+            { value: 'redondeadas', label: 'Redondeadas' },
+            { value: 'medio-punto', label: 'Medio Punto' },
+            { value: 'tres-cuartos', label: '3/4 Círculo' }
+        ];
+
+        let currentShape = 'rectangular';
+        let cart = [];
+
+        // --- UI Logic ---
+
+        function switchTab(tab) {
+            const views = {
+                custom: document.getElementById('view-custom'),
+                catalog: document.getElementById('view-catalog'),
+                precios: document.getElementById('view-precios')
+            };
+            const btns = {
+                custom: document.getElementById('tab-custom'),
+                catalog: document.getElementById('tab-catalog'),
+                precios: document.getElementById('tab-precios')
+            };
+            const cartColumn = document.getElementById('cart-column');
+            const mainContainer = document.getElementById('main-container');
+
+            // Reset all
+            Object.values(views).forEach(el => el && el.classList.add('hidden'));
+            Object.values(btns).forEach(el => {
+                if (el) el.className = 'px-6 py-3 text-sm font-medium text-stone-400 border-b-2 border-transparent hover:text-stone-600 transition-colors';
+            });
+
+            // Activate current
+            if (views[tab]) views[tab].classList.remove('hidden');
+            if (btns[tab]) btns[tab].className = 'px-6 py-3 text-sm font-medium text-stone-800 border-b-2 border-stone-800 transition-colors';
+
+            // Layout logic
+            if (tab === 'custom') {
+                cartColumn.classList.remove('hidden');
+                mainContainer.className = 'grid md:grid-cols-2 gap-6 relative';
+            } else {
+                cartColumn.classList.add('hidden');
+                mainContainer.className = '';
+            }
+
+            if (tab === 'catalog') renderCatalog();
+            window.scrollTo(0, 0);
+        }
+
+        let currentFilter = 'todos';
+
+        function renderCatalog() {
+            const container = document.getElementById('view-catalog');
+
+            // Filters HTML
+            const filtersHTML = `
+                <div class="flex overflow-x-auto pb-4 gap-2 mb-4 no-scrollbar">
+                    ${['Todos', 'Con Luz', 'Herreria', 'Personajes'].map(tag => `
+                        <button onclick="filterCatalog('${tag.toLowerCase()}')" 
+                            class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors
+                            ${(currentFilter === tag.toLowerCase())
+                    ? 'bg-stone-800 text-white'
+                    : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100'}">
+                            ${tag}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            // Combine and Filter
+            const allItems = [...catalogItems, ...galleryItems];
+            const filteredItems = currentFilter === 'todos'
+                ? allItems
+                : allItems.filter(item => item.tags.some(t => t.includes(currentFilter.split(' ')[0]) || t.includes(currentFilter.split(' ')[1] || 'xyz')));
+
+            const gridHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${filteredItems.map(item => `
+                        <div onclick="openLightbox('${item.img}')" class="bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden hover:shadow-md transition-shadow cursor-zoom-in relative group">
+                            <!-- Badge -->
+                            ${item.badge ? `<div class="absolute top-2 right-2 bg-stone-800 text-white text-[10px] uppercase font-bold px-2 py-1 rounded shadow-sm z-10">${item.badge}</div>` : ''}
+                            
+                            <div class="h-64 bg-stone-50 relative flex items-center justify-center p-4">
+                                <img src="${item.img}" alt="${item.title}" class="max-w-full max-h-full object-contain pointer-events-none">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-medium text-stone-800 text-center text-sm">${item.title}</h3>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            container.innerHTML = filtersHTML + gridHTML;
+        }
+
+        function filterCatalog(filter) {
+            currentFilter = filter;
+            renderCatalog();
+        }
+
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            img.src = src;
+            lightbox.classList.remove('hidden');
+            setTimeout(() => {
+                img.classList.remove('scale-95');
+                img.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            const img = document.getElementById('lightbox-img');
+            img.classList.remove('scale-100');
+            img.classList.add('scale-95');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+            }, 300);
+        }
+
+        function initShapeButtons() {
+            const container = document.getElementById('shapeButtons');
+            shapeOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.textContent = option.label;
+                btn.className = 'py-3 px-2 text-xs rounded border transition-all touch-manipulation truncate';
+                btn.onclick = () => selectShape(option.value);
+                btn.dataset.shape = option.value;
+                container.appendChild(btn);
+            });
+            updateShapeButtons();
+        }
+
+        function selectShape(shape) {
+            currentShape = shape;
+            updateShapeButtons();
+
+            if (shape === 'circular') {
+                document.getElementById('circularInput').style.display = 'block';
+                document.getElementById('rectangularInput').style.display = 'none';
+            } else {
+                document.getElementById('circularInput').style.display = 'none';
+                document.getElementById('rectangularInput').style.display = 'grid';
+            }
+            calculatePrice();
+        }
+
+        function updateShapeButtons() {
+            document.querySelectorAll('#shapeButtons button').forEach(btn => {
+                if (btn.dataset.shape === currentShape) {
+                    btn.className = 'py-3 px-2 text-xs rounded border transition-all bg-stone-800 text-white border-stone-800 shadow-sm truncate';
+                } else {
+                    btn.className = 'py-3 px-2 text-xs rounded border transition-all bg-white text-stone-700 border-stone-300 hover:border-stone-400 truncate';
+                }
+            });
+        }
+
+        // --- Material & Finish Logic ---
+
+
+
+        function calculatePrice() {
+            let basePrice = 0;
+
+            if (currentShape === 'circular') {
+                const d = parseFloat(document.getElementById('diameter').value);
+                if (!d || d <= 0) { updatePriceDisplay(null); return null; }
+                if (d > 200) { updatePriceDisplay('max'); return null; }
+
+                // Price logic...
+                let closest = circularPrices[0];
+                let minDiff = Math.abs(d - closest[0]);
+                for (let i = 1; i < circularPrices.length; i++) {
+                    const diff = Math.abs(d - circularPrices[i][0]);
+                    if (diff < minDiff) { minDiff = diff; closest = circularPrices[i]; }
+                }
+                basePrice = closest[1]; // Simplified lookup for brevity
+            } else {
+                const h = parseFloat(document.getElementById('height').value);
+                const w = parseFloat(document.getElementById('width').value);
+                if (!h || !w || h <= 0 || w <= 0) { updatePriceDisplay(null); return null; }
+
+                // 1. Check for exact dimensional match first (h x w OR w x h)
+                const exactMatch = rectangularPrices.find(p =>
+                    (p[0] === h && p[1] === w) || (p[0] === w && p[1] === h)
+                );
+
+                if (exactMatch) {
+                    basePrice = exactMatch[2];
+                } else {
+                    // 2. Fallback to closest area match if no exact dimensions found
+                    const area = h * w;
+                    let closest = rectangularPrices[0];
+                    let minDiff = Math.abs(area - (closest[0] * closest[1]));
+                    for (let i = 1; i < rectangularPrices.length; i++) {
+                        const diff = Math.abs(area - (rectangularPrices[i][0] * rectangularPrices[i][1]));
+                        if (diff < minDiff) { minDiff = diff; closest = rectangularPrices[i]; }
+                    }
+                    basePrice = closest[2];
+                }
+            }
+
+            let installCost = 0;
+            if (document.getElementById('installation').checked) {
+                installCost = 150; // Simplified
+            }
+
+            const totalPrice = basePrice + installCost;
+            updatePriceDisplay(totalPrice);
+            return totalPrice;
+        }
+
+        function updatePriceDisplay(price) {
+            const display = document.getElementById('priceDisplay');
+            if (price === 'max') display.innerHTML = '<div class="text-sm text-red-600 font-medium">Medida máx. 200cm</div>';
+            else if (price) display.innerHTML = `<div class="text-2xl font-light text-stone-800">$${price.toLocaleString('es-MX')}</div><div class="text-xs text-stone-500 mt-1">MXN</div>`;
+            else display.innerHTML = '<div class="text-sm text-stone-400">Ingresa las dimensiones</div>';
+        }
+
+        function addCustomToCart() {
+            const price = calculatePrice();
+            if (!price) { showToast('Por favor ingresa las dimensiones válidas', 'error'); return; }
+
+            // Gather options
+            // Description logic
+            let dims = '';
+            if (currentShape === 'circular') dims = `⌀${document.getElementById('diameter').value}cm`;
+            else dims = `${document.getElementById('height').value}x${document.getElementById('width').value}cm`;
+
+            const shapeName = shapeOptions.find(s => s.value === currentShape).label;
+
+            let description = `${shapeName} ${dims}`;
+            if (document.getElementById('installation').checked) description += ' + Instalación';
+
+            cart.push({
+                id: Date.now(),
+                description,
+                price,
+                meta: { shape: shapeName, dims }
+            });
+            updateCart();
+            saveCart();
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCart();
+            saveCart();
+        }
+
+        function clearCart() {
+            if (cart.length === 0) return;
+            if (confirm('¿Seguro que quieres vaciar el carrito?')) {
+                cart = [];
+                updateCart();
+                saveCart();
+            }
+        }
+
+        function saveCart() {
+            localStorage.setItem('readoro_cart', JSON.stringify(cart));
+        }
+
+        function loadCart() {
+            const saved = localStorage.getItem('readoro_cart');
+            if (saved) {
+                cart = JSON.parse(saved);
+                updateCart();
+            }
+        }
+
+        function updateCart() {
+            const container = document.getElementById('cartItems');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="text-center text-stone-400 text-sm py-8">No hay espejos agregados</div>`;
+                document.getElementById('totalPrice').textContent = '$0';
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-start justify-between p-3 bg-stone-50 rounded mb-2">
+                    <div class="flex-1">
+                        <div class="text-sm text-stone-800 font-medium">${item.description}</div>
+                        <div class="text-xs text-stone-800 font-semibold mt-1">$${item.price.toLocaleString('es-MX')}</div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="ml-3 text-red-400 hover:text-red-700 text-xs p-1">✕</button>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            document.getElementById('totalPrice').textContent = `$${total.toLocaleString('es-MX')}`;
+        }
+
+        function sendOrder() {
+            if (cart.length === 0) return;
+
+            let msg = `*HOLA! ME INTERESA COTIZAR:*\n\n`;
+
+            cart.forEach((item, index) => {
+                msg += `*${index + 1}. ${item.description}*\n`;
+
+                msg += `   • Precio: $${item.price.toLocaleString('es-MX')}\n\n`;
+            });
+
+            const total = document.getElementById('totalPrice').textContent;
+            msg += `*TOTAL ESTIMADO: ${total}*`;
+
+            window.open(`https://wa.me/523313176942?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        // Init
+        initShapeButtons();
+        // Removed updateFinishes();
+        loadCart(); // Load saved cart
+
+        // Listeners
+        document.getElementById('height').addEventListener('input', calculatePrice);
+        document.getElementById('width').addEventListener('input', calculatePrice);
+        document.getElementById('diameter').addEventListener('input', calculatePrice);
+        document.getElementById('installation').addEventListener('change', calculatePrice);
+        // Removed material listener
+    </script>
+</body>
+
+</html>

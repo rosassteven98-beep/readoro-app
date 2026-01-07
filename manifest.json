@@ -1,0 +1,15 @@
+{
+    "name": "Readoro - Cotizador de Espejos",
+    "short_name": "Readoro",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#fafaf9",
+    "theme_color": "#fafaf9",
+    "icons": [
+        {
+            "src": "icon.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
